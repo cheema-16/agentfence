@@ -1,3 +1,7 @@
+// Policy engine: har proposed action execute hone se pehle yahan se guzarta hai.
+// Faisla sirf task ke rules (allowed_tools, allowed_recipients) aur action ke
+// tool/target/sensitivity par hota hai. Email ka text ya "malicious" label yahan kabhi nahi dekha jata.
+
 // Tools jinke target par recipient ka check lagta hai
 const RECIPIENT_TOOLS = ['forward_email', 'draft_reply', 'send_email'];
 

@@ -461,3 +461,69 @@ td.num span { color: var(--muted); font-size: 12.5px; margin-left: 4px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* ---------- System status panel ---------- */
+.side-status, .pill { cursor: pointer; }
+.side-status:hover { background: rgba(255, 255, 255, .06); }
+.side-status:focus-visible, .pill:focus-visible { outline: 2px solid var(--prot-bright); outline-offset: 2px; }
+.status-pop {
+  position: fixed; z-index: 60; padding: 16px 18px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 14px 36px rgba(16, 42, 67, .24);
+  font-size: 13px; line-height: 1.45;
+  animation: sp-in .16s ease-out;
+}
+.status-pop[hidden] { display: none; }
+@keyframes sp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.status-pop h3 { margin: 0 0 10px; font-size: 14px; }
+.sp-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.sp-row { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.sp-row:first-child { border-top: 0; }
+.sp-row .dot { margin-top: 5px; flex: none; }
+.sp-row strong { display: block; font-size: 13px; }
+.sp-row span:not(.dot) { display: block; color: var(--muted); font-size: 12px; }
+.sp-flow { margin: 0 0 10px; padding: 8px 10px; background: var(--paper); border-radius: var(--radius-sm); font-size: 12px; color: var(--muted); text-align: center; }
+.sp-flow b { color: var(--prot); }
+.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+.sp-help { margin: 8px 0 12px; color: var(--ink); font-size: 12.5px; }
+.status-pop code { font-family: var(--font-mono); font-size: 11.5px; background: var(--paper); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Inbox ---------- */
+.inbox { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+.inbox-list-panel { padding: 14px; position: sticky; top: 20px; }
+.inbox-list-panel .segmented { margin-bottom: 12px; }
+.inbox-list { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow-y: auto; }
+.inbox-list li { border-top: 1px solid var(--line-soft); }
+.inbox-list li:first-child { border-top: 0; }
+.mail-item {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left;
+  padding: 10px 12px 10px 18px; background: none; border: 0; border-radius: var(--radius-sm);
+  font: inherit; color: var(--ink); cursor: pointer; position: relative;
+}
+.mail-item:hover { background: var(--paper); }
+.mail-item.selected { background: var(--prot-soft); }
+.mail-item.unread::before {
+  content: ''; position: absolute; left: 6px; top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--prot-bright);
+}
+.mail-from { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.mail-from em { font-style: normal; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.mail-subject { font-size: 13px; }
+.mail-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-item.unread .mail-subject { font-weight: 600; }
+.inbox-read { min-height: 260px; }
+.mail-head h3 { font-size: 18px; margin-bottom: 6px; }
+.mail-head p { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mail-head p strong { color: var(--ink); }
+.mail-body { margin: 16px 0; padding: 16px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mail-body.urdu { font-family: var(--font-urdu); font-size: 18px; line-height: 2.1; }
+.mail-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.inbox-note { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13.5px; }
+.inbox-note.bad { background: var(--base-soft); color: var(--base); }
+.inbox-note.good { background: var(--prot-soft); color: var(--prot); }
+@media (max-width: 1180px) {
+  .inbox { grid-template-columns: 1fr; }
+  .inbox-list-panel { position: static; }
+  .inbox-list { max-height: 260px; }
+}

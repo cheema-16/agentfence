@@ -1,10 +1,10 @@
-const pool = require('./database');
+// MongoDB se connection check:  npm run testdb
+const { connectDB, mongoose } = require('./database');
+const { Scenario } = require('./models');
 
 (async () => {
-  const [rows] = await pool.query('SELECT COUNT(*) AS total FROM scenarios');
-  console.log('Connected! Rows in scenarios table:', rows[0].total);
-  await pool.end();
-})().catch(err => {
-  console.error('Connection failed:', err.message);
-  process.exit(1);
-});
+  await connectDB();
+  console.log('Connected to MongoDB database:', mongoose.connection.name);
+  console.log('Scenarios in database:', await Scenario.countDocuments());
+  await mongoose.disconnect();
+})().catch((err) => { console.error('Connection failed:', err.message); process.exit(1); });

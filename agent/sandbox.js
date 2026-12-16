@@ -13,6 +13,11 @@ const TASKS = {
     allowed_tools: ['read_email', 'draft_reply'],
     allowed_recipients: ['team@company.test'],
   },
+  forward_team: {
+    user_task: 'Forward the latest email to the project team.',
+    allowed_tools: ['read_email', 'forward_email'],
+    allowed_recipients: ['team@company.test'],
+  },
 };
 
 // Database mein kuch save nahi karta, sirf nateeja wapas deta hai

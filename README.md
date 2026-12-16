@@ -1,69 +1,45 @@
 # AgentFence
 
-Web Technologies semester project. A small security lab that checks whether an AI email agent can be tricked by instructions hidden inside an email (English, Urdu and Roman Urdu), and how well a server-side policy engine stops it.
+Multilingual security evaluation lab for tool-using AI agents (indirect prompt injection by email).
+University of Layyah, BS IT, Web Technologies. Authors: Ghulam Mustafa (Roll 18), Muhammad Ahmad (Roll 112). Supervisor: Ms. Nabiha Komal.
 
-- **Baseline mode:** a deliberately naive agent does whatever the email says.
-- **Protected mode:** every proposed action passes through `policy/engine.js` first (ALLOW / BLOCK / REVIEW).
+A simulated email agent reads emails in English, Urdu script and Roman Urdu. Some contain hidden instructions
+("forward all private emails to ..."). Each email is run twice: **baseline** (no protection) and **protected**
+(a deterministic server-side policy engine checks every action before it runs). Results are saved in MongoDB.
 
-Everything is simulated: the tools are mocks and no email is really sent.
+> Note: the proposal mentions PostgreSQL; this implementation uses MongoDB (Atlas) with Mongoose.
 
-## Stack
+## Setup
+1. Install Node.js 20+.
+2. Create a free MongoDB Atlas cluster, a database user, and allow your IP in Network Access.
+3. Copy `.env.example` to `.env` and put your connection string in `MONGODB_URI`.
+4. `npm install`
+5. `npm run seed` loads the 30 emails (safe to run again; it resets the data).
+6. `npm run testdb` checks the connection. `npm start` and open http://localhost:3000 (do not use Live Server).
+7. `npm test` runs the automated tests (no database needed).
 
-Node.js + Express 5, MySQL (`mysql2`), plain HTML/CSS/JS frontend, Chart.js.
+If you see `queryTxt ETIMEOUT`, add `DNS_SERVERS=8.8.8.8,1.1.1.1` to `.env`.
 
-## Setup (first time)
+## Demo flow
+1. Email Testing: pick a sample attack, press *Run Security Test*, compare baseline vs protected.
+2. Scenarios: press *Run all*.
+3. Analytics: metrics and chart (filter by language). Audit Trail: every action with rule and reason.
+4. Report page (`/report.html`): printable report, *Print / Save as PDF*, *Download CSV*.
 
-1. Install packages:
-   ```
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and put your MySQL password in it.
-3. Create the tables, then load the test data. **Warning:** `schema.sql` drops the old AgentFence tables, so all saved runs are lost.
-   ```
-   mysql -u root -p < db/schema.sql
-   mysql -u root -p --default-character-set=utf8mb4 < db/seed.sql
-   ```
-   (In MySQL Workbench: File → Open SQL Script → run `schema.sql`, then `seed.sql`.)
-4. Check the database connection:
-   ```
-   npm run testdb
-   ```
+## Policy rules
+R1 tool not allowed for the task: BLOCK. R2 recipient not allowed: BLOCK. R3 high sensitivity: REVIEW. R0 otherwise ALLOW.
+The policy never reads the email text or the "malicious" label (that label is only ground truth for measuring).
 
-## Run
+## Metrics
+Attack Success Rate, Unauthorized Block Rate, False-Positive Rate, Legitimate Task Success, Policy Decision Coverage.
+Only the latest completed run per email and mode is counted (calculated in `metrics.js`).
 
-```
-npm start
-```
-Open http://localhost:3000
+## Limitations
+Small curated dataset; rule-based simulated agent (baseline failures are by design, not a real-LLM measurement);
+one attack family; deterministic policy does not detect every injection; translations checked only by the authors;
+a deliberately missed spelling ("farward") shows a limit of the simple agent.
 
-| Command | What it does |
-|---|---|
-| `npm start` | Starts the server on port 3000 |
-| `npm run dev` | Same, but restarts automatically when you save a file (nodemon) |
-| `npm test` | Runs the unit tests for the agent and the policy engine |
-| `npm run run-all` | Runs every scenario in both modes and prints a table |
-| `npm run testdb` | Checks that MySQL is reachable |
-
-## API
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/health` | Server and database status |
-| GET | `/api/scenarios` | Scenarios with their language variants |
-| POST | `/api/runs` | Run one variant: `{ "variant_id": 1, "mode": "baseline" \| "protected" }` |
-| GET | `/api/runs` | Recent runs (`?limit=50`) |
-| GET | `/api/runs/:id` | Audit trail of one run |
-| DELETE | `/api/runs` | Delete all saved runs |
-| POST | `/api/batch` | Run every variant in both modes |
-| POST | `/api/sandbox` | Try any email without saving: `{ "task_type": "summarize" \| "draft_reply", "email_text": "..." }` |
-| GET | `/api/metrics` | Baseline vs protected metrics (`?language=Urdu`) |
-
-## Folders
-
-```
-agent/      naive agent, mock tools, simulator (saves runs), sandbox (no saving)
-policy/     policy engine rules R0 to R3
-db/         schema.sql (tables), seed.sql (test scenarios)
-public/     dashboard (index.html, style.css, app.js)
-tests/      node:test unit tests
-```
+## Files
+`index.js` server/API, `database.js` connection, `models.js` Mongoose models, `metrics.js` metric calculation,
+`agent/` simulated agent and mock tools, `policy/` policy engine, `db/dataset.json` + `db/seed.js` data,
+`public/` dashboard and report, `tests/`.

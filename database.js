@@ -1,15 +1,17 @@
-require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true });
-const mysql = require('mysql2/promise');
+require('dotenv').config();
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
-  waitForConnections: true,
-  connectionLimit: 10,
-  charset: 'utf8mb4'
-});
+// Agar aap ke internet ka DNS Atlas (mongodb+srv) nahi dhoondta to .env mein likhein: DNS_SERVERS=8.8.8.8,1.1.1.1
+if (process.env.DNS_SERVERS) {
+  require('dns').setServers(process.env.DNS_SERVERS.split(',').map((x) => x.trim()).filter(Boolean));
+}
+const mongoose = require('mongoose');
 
-module.exports = pool;
+// .env mein MONGODB_URI likhein, jaise: mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/agentfence
+async function connectDB() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error('MONGODB_URI is missing. Add it to the .env file (see .env.example).');
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  return mongoose.connection;
+}
+
+module.exports = { connectDB, mongoose };

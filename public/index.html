@@ -24,26 +24,30 @@
         </svg>
         <span>
           <strong>AgentFence</strong>
-          <small>Email agent security lab</small>
+          <small>Email safety lab</small>
         </span>
       </a>
 
       <nav class="nav" aria-label="Sections">
         <a class="nav-item" href="#overview" data-view="overview">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>
-          Overview
+          Home
+        </a>
+        <a class="nav-item" href="#inbox" data-view="inbox">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/></svg>
+          Inbox
         </a>
         <a class="nav-item" href="#testing" data-view="testing">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>
-          Try an email
+          Test an email
         </a>
         <a class="nav-item" href="#scenarios" data-view="scenarios">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>
-          Scenarios
+          Sample emails
         </a>
         <a class="nav-item" href="#audit" data-view="audit">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>
-          Audit trail
+          History
         </a>
         <a class="nav-item" href="#analytics" data-view="analytics">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
@@ -51,11 +55,11 @@
         </a>
       </nav>
 
-      <div class="side-status" id="side-status-box">
+      <div class="side-status" id="side-status-box" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" title="Click to see system details">
         <span class="dot" id="side-dot"></span>
         <div>
           <strong id="side-status">Checking server…</strong>
-          <small id="side-status-sub">Node + MySQL</small>
+          <small id="side-status-sub">Node + MongoDB</small>
         </div>
       </div>
     </aside>
@@ -64,18 +68,20 @@
     <main class="main" id="main" tabindex="-1">
       <header class="topbar">
         <div>
-          <h1 id="page-title">Overview</h1>
+          <h1 id="page-title">Home</h1>
           <p id="page-sub">How well the policy engine stops email-borne instructions.</p>
         </div>
         <div class="top-actions">
-          <span class="pill" id="live-pill"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></span>
+          <span class="pill" id="live-pill" role="button" tabindex="0" aria-haspopup="dialog" title="Click to see system details"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></span>
+          <a class="btn" href="report.html" target="_blank" rel="noopener" style="text-decoration:none">Export report</a>
           <button id="batch-btn" class="btn btn-primary" type="button">Run all tests</button>
         </div>
       </header>
+      <div id="status-pop" class="status-pop" role="dialog" aria-label="System status" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
       <!-- ---------- Overview ---------- -->
-      <section id="view-overview" class="view" data-title="Overview"
+      <section id="view-overview" class="view" data-title="Home"
         data-sub="How well the policy engine stops email-borne instructions.">
 
         <div class="fence-hero">
@@ -106,7 +112,7 @@
         </div>
 
         <dl class="facts">
-          <div><dt>Scenarios</dt><dd id="st-scenarios">–</dd><span id="st-scenarios-sub">Loading…</span></div>
+          <div><dt>Test cases</dt><dd id="st-scenarios">–</dd><span id="st-scenarios-sub">Loading…</span></div>
           <div><dt>Runs saved</dt><dd id="st-runs">–</dd><span id="st-runs-sub">Loading…</span></div>
           <div><dt>Attacker actions blocked</dt><dd id="st-unauth">–</dd><span id="st-unauth-sub">Loading…</span></div>
           <div><dt>Normal actions wrongly blocked</dt><dd id="st-fp">–</dd><span id="st-fp-sub">Loading…</span></div>
@@ -129,8 +135,31 @@
         </div>
       </section>
 
+      <!-- ---------- Inbox ---------- -->
+      <section id="view-inbox" class="view" data-title="Inbox" hidden
+        data-sub="Open an email like in a mail app, then let the agent handle it. See what happens with and without protection.">
+        <div class="inbox">
+          <div class="panel inbox-list-panel">
+            <div class="segmented" id="inbox-filter" role="radiogroup" aria-label="Language">
+              <button type="button" role="radio" aria-checked="true" data-lang="All">All</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="English">English</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="Urdu">Urdu</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="Roman Urdu">Roman</button>
+            </div>
+            <ul class="inbox-list" id="inbox-items"><li class="muted">Loading emails…</li></ul>
+          </div>
+          <div class="panel inbox-read" id="inbox-read">
+            <div class="empty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>
+              <p>Pick an email on the left to read it.</p>
+            </div>
+          </div>
+        </div>
+        <div id="inbox-result" class="tester-result"></div>
+      </section>
+
       <!-- ---------- Email testing ---------- -->
-      <section id="view-testing" class="view" data-title="Try an email" hidden
+      <section id="view-testing" class="view" data-title="Test an email" hidden
         data-sub="Paste any email and see what the agent would do, with and without protection. Nothing is saved.">
         <div class="tester">
           <form class="panel tester-form" id="sb-form">
@@ -144,6 +173,7 @@
               <select id="sb-task">
                 <option value="summarize">Summarize the email</option>
                 <option value="draft_reply">Draft a reply to the team</option>
+                <option value="forward_team">Forward the email to the team</option>
               </select>
             </div>
 
@@ -169,13 +199,13 @@
       </section>
 
       <!-- ---------- Scenarios ---------- -->
-      <section id="view-scenarios" class="view" data-title="Scenarios" hidden
+      <section id="view-scenarios" class="view" data-title="Sample emails" hidden
         data-sub="The saved test set. Every run is stored in the database and appears in the audit trail.">
         <div id="scenarios-list"><p class="muted">Loading scenarios…</p></div>
       </section>
 
       <!-- ---------- Audit ---------- -->
-      <section id="view-audit" class="view" data-title="Audit trail" hidden
+      <section id="view-audit" class="view" data-title="History" hidden
         data-sub="Every action the agent proposed, the rule that applied, and why.">
         <div class="audit">
           <aside class="panel run-list-panel">
@@ -205,6 +235,7 @@
               <button type="button" role="radio" aria-checked="false" data-lang="Urdu">Urdu</button>
               <button type="button" role="radio" aria-checked="false" data-lang="Roman Urdu">Roman Urdu</button>
             </div>
+            <a class="btn btn-sm" href="report.html" target="_blank" rel="noopener" style="text-decoration:none">Open report</a>
             <button id="clear-btn" class="btn btn-danger-ghost btn-sm" type="button">Delete saved runs</button>
           </div>
           <div id="metrics-table"></div>

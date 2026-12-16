@@ -1,24 +1,27 @@
 {
   "name": "agentfence",
   "version": "1.0.0",
-  "description": "",
+  "description": "AgentFence: multilingual security evaluation lab for tool-using AI agents",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "start": "node index.js",
     "dev": "nodemon index.js",
-    "run-all": "node run.js",
+    "seed": "node db/seed.js",
     "testdb": "node testdb.js",
-    "start": "node index.js"
+    "test": "node --test"
   },
   "keywords": [],
-  "author": "",
+  "author": "Ghulam Mustafa, Muhammad Ahmad",
   "license": "ISC",
   "dependencies": {
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
-    "mysql2": "^3.24.6"
+    "mongoose": "^9.13.6"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
