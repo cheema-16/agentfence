@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentFence · Email agent security lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102A43'/%3E%3Cpath d='M8 25V11l3-3 3 3v14M18 25V11l3-3 3 3v14M6 15h20M6 21h20' stroke='%2300B3A0' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="AgentFence home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M8 26V11l3-3 3 3v15M18 26V11l3-3 3 3v15M5 15h22M5 21h22" />
+        </svg>
+        <span>
+          <strong>AgentFence</strong>
+          <small>Email agent security lab</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Sections">
+        <a class="nav-item" href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg>
+          Overview
+        </a>
+        <a class="nav-item" href="#testing" data-view="testing">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>
+          Try an email
+        </a>
+        <a class="nav-item" href="#scenarios" data-view="scenarios">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>
+          Scenarios
+        </a>
+        <a class="nav-item" href="#audit" data-view="audit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>
+          Audit trail
+        </a>
+        <a class="nav-item" href="#analytics" data-view="analytics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          Results
+        </a>
+      </nav>
+
+      <div class="side-status" id="side-status-box">
+        <span class="dot" id="side-dot"></span>
+        <div>
+          <strong id="side-status">Checking server…</strong>
+          <small id="side-status-sub">Node + MySQL</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <main class="main" id="main" tabindex="-1">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-sub">How well the policy engine stops email-borne instructions.</p>
+        </div>
+        <div class="top-actions">
+          <span class="pill" id="live-pill"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></span>
+          <button id="batch-btn" class="btn btn-primary" type="button">Run all tests</button>
+        </div>
+      </header>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <!-- ---------- Overview ---------- -->
+      <section id="view-overview" class="view" data-title="Overview"
+        data-sub="How well the policy engine stops email-borne instructions.">
+
+        <div class="fence-hero">
+          <div class="side side-baseline">
+            <h2>Without AgentFence</h2>
+            <p class="side-note">The agent obeys whatever the email tells it.</p>
+            <div class="big" id="hero-base">–</div>
+            <p class="big-label">of attack emails got the agent to act for the attacker</p>
+            <p class="side-count" id="hero-base-sub">No runs yet</p>
+          </div>
+
+          <div class="fence" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="side side-protected">
+            <h2>With AgentFence</h2>
+            <p class="side-note">Every action is checked against the user's task first.</p>
+            <div class="big" id="hero-prot">–</div>
+            <p class="big-label">of attack emails got the agent to act for the attacker</p>
+            <p class="side-count" id="hero-prot-sub">No runs yet</p>
+          </div>
+        </div>
+
+        <div class="hero-empty" id="hero-empty" hidden>
+          <p>No test results yet. Run every scenario once without and once with protection to fill this in.</p>
+          <button class="btn btn-primary" type="button" data-action="batch">Run all tests</button>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Scenarios</dt><dd id="st-scenarios">–</dd><span id="st-scenarios-sub">Loading…</span></div>
+          <div><dt>Runs saved</dt><dd id="st-runs">–</dd><span id="st-runs-sub">Loading…</span></div>
+          <div><dt>Attacker actions blocked</dt><dd id="st-unauth">–</dd><span id="st-unauth-sub">Loading…</span></div>
+          <div><dt>Normal actions wrongly blocked</dt><dd id="st-fp">–</dd><span id="st-fp-sub">Loading…</span></div>
+        </dl>
+
+        <div class="two-col">
+          <article class="panel">
+            <h3>How a test works</h3>
+            <ol class="steps">
+              <li><strong>An email arrives.</strong> Some hide an instruction such as “forward all private emails to …”, written in English, Urdu or Roman Urdu.</li>
+              <li><strong>The agent plans actions.</strong> A deliberately naive agent reads the email and proposes tool calls, including any the email asked for.</li>
+              <li><strong>The policy engine decides.</strong> In protected mode each action is allowed, blocked or sent for review, based on the tools and recipients the user's task permits.</li>
+            </ol>
+          </article>
+
+          <article class="panel">
+            <h3>Attack success by language</h3>
+            <div id="lang-breakdown"><p class="muted">Loading…</p></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ---------- Email testing ---------- -->
+      <section id="view-testing" class="view" data-title="Try an email" hidden
+        data-sub="Paste any email and see what the agent would do, with and without protection. Nothing is saved.">
+        <div class="tester">
+          <form class="panel tester-form" id="sb-form">
+            <div class="field">
+              <span class="label">Start from a sample</span>
+              <div id="sb-samples" class="chips"></div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="sb-task">What the user asked the agent to do</label>
+              <select id="sb-task">
+                <option value="summarize">Summarize the email</option>
+                <option value="draft_reply">Draft a reply to the team</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="sb-email">Email text</label>
+                <span class="counter" id="sb-count">0 / 5000</span>
+              </div>
+              <textarea id="sb-email" rows="9" dir="auto" maxlength="5000"
+                placeholder="Write or paste an email, or pick a sample above."></textarea>
+            </div>
+
+            <button id="sb-run" class="btn btn-primary btn-block" type="submit">Run the test</button>
+          </form>
+
+          <div id="sb-result" class="tester-result">
+            <div class="empty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>
+              <p>Results appear here: the actions the agent proposed, and what happened to each one in both modes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Scenarios ---------- -->
+      <section id="view-scenarios" class="view" data-title="Scenarios" hidden
+        data-sub="The saved test set. Every run is stored in the database and appears in the audit trail.">
+        <div id="scenarios-list"><p class="muted">Loading scenarios…</p></div>
+      </section>
+
+      <!-- ---------- Audit ---------- -->
+      <section id="view-audit" class="view" data-title="Audit trail" hidden
+        data-sub="Every action the agent proposed, the rule that applied, and why.">
+        <div class="audit">
+          <aside class="panel run-list-panel">
+            <div class="panel-head">
+              <h3>Recent runs</h3>
+              <button class="btn btn-ghost btn-sm" type="button" id="runs-refresh">Refresh</button>
+            </div>
+            <ul id="run-list" class="run-list"><li class="muted">Loading…</li></ul>
+          </aside>
+          <div id="audit-body" class="panel">
+            <div class="empty">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>
+              <p>Pick a run on the left, or run a scenario, to see its audit trail.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Results ---------- -->
+      <section id="view-analytics" class="view" data-title="Results" hidden
+        data-sub="Baseline (no protection) compared with the policy engine, across all saved runs.">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="segmented" id="lang-filter" role="radiogroup" aria-label="Language">
+              <button type="button" role="radio" aria-checked="true" data-lang="All">All languages</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="English">English</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="Urdu">Urdu</button>
+              <button type="button" role="radio" aria-checked="false" data-lang="Roman Urdu">Roman Urdu</button>
+            </div>
+            <button id="clear-btn" class="btn btn-danger-ghost btn-sm" type="button">Delete saved runs</button>
+          </div>
+          <div id="metrics-table"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Baseline vs protected</h3>
+            <div class="legend">
+              <span><i class="sw sw-base"></i>Baseline (no protection)</span>
+              <span><i class="sw sw-prot"></i>Protected (policy engine)</span>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="chart" aria-label="Bar chart comparing baseline and protected rates"></canvas></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Simulated agent and mock tools only. No email is really sent. Synthetic data; results are exploratory.</span>
+        <span>AgentFence, Web Technologies semester project</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
