@@ -19,8 +19,10 @@ const publicAccount = (a) => ({
 });
 
 accounts.get('/', async (req, res) => {
-  const list = await ConnectedAccount.find({ owner_id: req.user.id }).sort({ id: 1 }).lean();
-  const items = await Promise.all(list.map(async (a) => ({ ...publicAccount(a), emails: await Email.countDocuments({ owner_id: req.user.id, account_id: a.id }) })));
+  const [list, counts] = await Promise.all([ConnectedAccount.find({ owner_id: req.user.id }).sort({ id: 1 }).lean(),
+    Email.aggregate([{ $match: { owner_id: req.user.id } }, { $group: { _id: '$account_id', n: { $sum: 1 } } }])]);
+  const count = new Map(counts.map((x) => [x._id, x.n]));
+  const items = list.map((a) => ({ ...publicAccount(a), emails: count.get(a.id) || 0 }));
   const c = gmail.config();
   res.json({ items, gmail: { ready: c.ready, missing: c.missing, redirect: c.redirect } });
 });
@@ -117,21 +119,25 @@ router.get('/', async (req, res) => {
   res.json({ items: items.map(row), total, page, size });
 });
 
+const readContent = async (user, e) => {
+  const b = await inbox.readBody(user, e);
+  if (b.error) return { error: b.error };
+  const text = b.msg.text || readHtml(b.msg.html || '').text;
+  return { text: text.slice(0, 100000), empty: !text.trim(), had_html: !!b.msg.html };
+};
 router.get('/:id', async (req, res) => {
-  const e = await inbox.emailOf(req.user, int(req.params.id, 'id'));
-  const [history, corrections, body] = await Promise.all([
-    ScanResult.find({ email_id: e.id, owner_id: req.user.id }, { _id: 0 }).sort({ id: -1 }).limit(20).lean(),
-    AuditEvent.find({ owner_id: req.user.id, ref: `email/${e.id}`, action: 'scan.reviewed' }, { _id: 0 }).sort({ id: -1 }).limit(20).lean(),
-    req.query.body === '0' ? null : inbox.readBody(req.user, e),
+  const id = int(req.params.id, 'id'), owner_id = req.user.id;
+  const [e, history, corrections] = await Promise.all([
+    inbox.emailOf(req.user, id),
+    ScanResult.find({ email_id: id, owner_id }, { _id: 0 }).sort({ id: -1 }).limit(20).lean(),
+    AuditEvent.find({ owner_id, ref: `email/${id}`, action: 'scan.reviewed' }, { _id: 0 }).sort({ id: -1 }).limit(20).lean(),
   ]);
+  const content = req.query.body === '0' ? null : await readContent(req.user, e);
   const scan = history.find((s) => s.id === e.scan_id) || history[0] || null;
-  let content = null;
-  if (body) {
-    const text = body.error ? '' : (body.msg.text || readHtml(body.msg.html || '').text);
-    content = body.error ? { error: body.error } : { text: text.slice(0, 100000), empty: !text.trim(), had_html: !!body.msg.html };
-  }
   res.json({ email: row(e), scan, content, advice: ADVICE[e.severity], history: history.map((s) => ({ id: s.id, created_at: s.created_at, score: s.score, severity: s.severity, engine: s.engine, findings: s.findings.length })), corrections });
 });
+// Matan Gmail se aata hai (dheema ho sakta hai), isliye page isay alag se mangta hai
+router.get('/:id/body', async (req, res) => res.json(await readContent(req.user, await inbox.emailOf(req.user, int(req.params.id, 'id')))));
 
 router.post('/:id/scan', syncLimit, async (req, res) => {
   const e = await inbox.emailOf(req.user, int(req.params.id, 'id'));

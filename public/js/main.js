@@ -1,5 +1,5 @@
 // App ka dhancha: sign-in, sidebar, upar ki patti, pages ka rasta
-import { html, icon, $, $$, draw, on, api, post, store, busy, toast, link, go, when, skeleton, empty, dropCharts, badge } from './core.js';
+import { html, icon, $, $$, draw, on, api, post, store, busy, toast, link, go, when, skeleton, empty, dropCharts, badge, forget, watchReads } from './core.js';
 import { dashboard, analytics } from './pages/overview.js';
 import { inbox, verify, threats, links, attachments } from './pages/inbox.js';
 import { monitor, approvals, policies, tester, twin } from './pages/agent.js';
@@ -76,7 +76,7 @@ function enter(me) {
   on(shell, 'click', '[data-ntf]', async (b) => { closePops(); post('/notifications/read', { id: Number(b.dataset.ntf) }).then(refresh, () => {}); if (b.dataset.href) location.hash = b.dataset.href; });
   on(shell, 'click', '[data-readall]', async () => { await post('/notifications/read'); refresh(); fill.ntf($('#p-ntf')); });
   on(shell, 'click', '[data-unread]', async (b, e) => { e.stopPropagation(); await post('/notifications/read', { id: Number(b.dataset.unread), read: false }); refresh(); fill.ntf($('#p-ntf')); });
-  on(shell, 'click', '[data-out]', async () => { try { await post('/auth/logout'); } catch (e) { /* phir bhi bahar */ } store.user = null; signIn(); });
+  on(shell, 'click', '[data-out]', async () => { try { await post('/auth/logout'); } catch (e) { /* phir bhi bahar */ } store.user = null; forget(); signIn(); });
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) refresh(); }, 45000);
   refresh(); render();
 }
@@ -86,17 +86,17 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePop
 
 const fill = {
   user: (p) => draw(p, html`<div style="padding:8px 10px"><b>${store.user.name}</b><div class="small muted wrap-any">${store.user.email}</div><span class="b" style="margin-top:4px">${store.user.role}</span></div><a href="#/settings">${icon('settings')}Settings</a><button data-out>${icon('log-out')}Sign out</button>`),
-  conn: async (p) => { draw(p, html`<div class="body" style="padding:14px"><div class="skel"></div></div>`); let s, a; try { [s, a] = await Promise.all([api('/status'), api('/accounts')]); } catch (e) { draw(p, html`<div style="padding:14px">${e.message}</div>`); return; }
+  conn: async (p) => { draw(p, html`<div class="body" style="padding:14px"><div class="skel"></div></div>`); let s, a; try { [s, a] = await Promise.all([api('/status', { fresh: true }), api('/accounts', { fresh: true })]); } catch (e) { draw(p, html`<div style="padding:14px">${e.message}</div>`); return; }
     const row = (l, v) => html`<li class="row between"><span>${l}</span>${v}</li>`;
     draw(p, html`<header><b>Connections</b><span class="small muted">${when(s.checked_at)}</span></header><ul class="list">${row('Server', html`<span class="b ok">Running</span>`)}${row(`Database (${s.database.hosting})`, html`<span class="b ${s.database.connected ? 'ok' : 'bad'}">${s.database.connected ? 'Connected' : 'Not connected'}</span>`)}${a.items.length ? a.items.map((x) => row(html`<span class="cut" style="max-width:200px;display:block">${x.address}</span>`, badge(x.status))) : row('Gmail', html`<a href="#/accounts">Not connected</a>`)}</ul>`); },
-  ntf: async (p) => { draw(p, html`<div style="padding:14px"><div class="skel"></div></div>`); let d; try { d = await api('/notifications'); } catch (e) { draw(p, html`<div style="padding:14px">${e.message}</div>`); return; }
+  ntf: async (p) => { draw(p, html`<div style="padding:14px"><div class="skel"></div></div>`); let d; try { d = await api('/notifications', { fresh: true }); } catch (e) { draw(p, html`<div style="padding:14px">${e.message}</div>`); return; }
     draw(p, html`<header><b>Notifications</b>${d.unread ? html`<button class="btn gh sm" data-readall>Mark all read</button>` : ''}</header>${d.items.length ? d.items.map((n) => html`<div role="button" tabindex="0" class="ntf ${n.read ? '' : 'new'}" data-ntf="${n.id}" data-href="${n.link}"><b>${n.title}</b><div class="small">${n.text}</div><div class="row between small muted"><span>${when(n.created_at)}</span>${n.read ? html`<button class="btn gh sm" data-unread="${n.id}">Mark unread</button>` : ''}</div></div>`) : empty('bell', 'Nothing new', 'Finished checks, risky emails and approvals show up here.')}`); },
 };
 async function refresh() {
   if (!store.user) return;
   const chip = (c, t) => { const el = $('#conn'); if (el) draw(el, html`<span class="b ${c}"><span class="lbl2">${t}</span>${c === 'ok' ? icon('check') : icon('triangle-alert')}</span>`); };
   try {
-    const [n, a, ac] = await Promise.all([api('/notifications'), api('/approvals?size=1'), api('/accounts')]);
+    const [n, a, ac] = await Promise.all([api('/notifications', { fresh: true }), api('/approvals?size=1', { fresh: true }), api('/accounts', { fresh: true })]);
     const set = (id, v) => { const el = $(id); if (el) { el.hidden = !v; el.textContent = v > 99 ? '99+' : v; } };
     set('#n-ntf', n.unread); set('#n-ap', a.total);
     const bad = ac.items.some((x) => ['reconnect_required', 'error'].includes(x.status)), live = ac.items.some((x) => x.provider === 'gmail' && x.status === 'connected');
@@ -126,14 +126,27 @@ async function render() {
   const wait = setTimeout(() => { if (ctx.alive() && !el.isConnected) draw(main, skeleton()); }, main.childElementCount ? 250 : 0);
   // Page ka pehla draw hote hi use screen par laga dete hain (charts ko dikhne wali jagah chahiye)
   el.onDraw = () => { if (ctx.alive() && !el.isConnected) { clearTimeout(wait); main.replaceChildren(el); } };
+  let touched = false;
+  el.addEventListener('input', () => { touched = true; });
+  const fromMemory = watchReads();
   try { await page.fn(ctx); } catch (e) {
     if (ctx.alive() && store.user) draw(el, html`<div class="card">${empty('triangle-alert', 'This page could not be loaded', e.message, html`<button class="btn pri" data-retry>Try again</button>`)}</div>`);
     on(el, 'click', '[data-retry]', ctx.reload);
   }
   clearTimeout(wait);
   if (!ctx.alive() || !store.user) return;
+  freshen([...fromMemory], () => ctx.alive() && !touched && !document.querySelector('dialog[open]'), ctx.reload);
   if (keep) { const f = $(`[data-filters] [name="${keep}"]`, el); if (f) { f.focus(); if (f.type === 'search') f.setSelectionRange(f.value.length, f.value.length); } }
 }
+// Jo cheez yaad se dikhayi, usay server se dobara poochho. Farq nikle to page chupke se taza ho jata hai.
+async function freshen(paths, okay, reload) {
+  if (!paths.length) return;
+  try {
+    const before = await Promise.all(paths.map((p) => api(p))), now = await Promise.all(paths.map((p) => api(p, { fresh: true })));
+    if (okay() && JSON.stringify(before.map(steady)) !== JSON.stringify(now.map(steady))) reload();
+  } catch (e) { /* purani maloomat dikhti rahegi; masla ho to upar ka nishan batata hai */ }
+}
+const steady = (d) => JSON.stringify(d, (k, v) => (['from', 'to', 'checked_at', 'uptime_seconds'].includes(k) ? undefined : v));
 let lastPath = '';
 addEventListener('hashchange', () => { const p = location.hash.split('?')[0]; if (p !== lastPath && !(p.startsWith('#/inbox') && lastPath.startsWith('#/inbox'))) scrollTo(0, 0); lastPath = p; render(); });
 

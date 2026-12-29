@@ -12,7 +12,7 @@ function setCookie(res, req, name, value, maxAgeSec) {
 }
 
 async function startSession(req, res, user) {
-  const token = randomToken();
+  const token = `${user.id}.${randomToken()}`;       // aage user ka number: session aur user ek saath mangwa sakte hain
   const s = await Session.create({
     token_hash: sha256(token), user_id: user.id, csrf: randomToken(24), expires_at: new Date(Date.now() + DAYS * 86400000),
   });
@@ -28,9 +28,11 @@ async function loadUser(req, res, next) {
   try {
     const token = parseCookies(req)[COOKIE];
     if (token) {
-      const s = await Session.findOne({ token_hash: sha256(token) }).lean();
+      // Number sirf raftaar ke liye hai. Faisla session karta hai: dono ka user ek hona chahiye.
+      const hint = Number((/^(\d{1,9})\./.exec(token) || [])[1]) || null;
+      const [s, guess] = await Promise.all([Session.findOne({ token_hash: sha256(token) }).lean(), hint ? User.findOne({ id: hint }).lean() : null]);
       if (s && s.expires_at > new Date()) {
-        const u = await User.findOne({ id: s.user_id }).lean();
+        const u = guess && guess.id === s.user_id ? guess : await User.findOne({ id: s.user_id }).lean();
         if (u && !u.disabled) { req.user = u; req.session = s; }
       }
     }

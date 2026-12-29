@@ -10,7 +10,7 @@ let starting = null;
 function ensureReady() {
   if (mongoose.connection.readyState === 1) return Promise.resolve();
   if (!starting) {
-    starting = connectDB().then(() => require('./services/policies').ensureDefault()).finally(() => { starting = null; });
+    starting = connectDB().finally(() => { starting = null; });
   }
   return starting;
 }
@@ -50,13 +50,9 @@ app.get('/api/status', loadUser, requireUser, async (req, res) => {
   let counts = null;
   try {
     if (c.readyState === 1) {
-      await c.db.admin().ping();
+      const [, scenarios, emails, runs] = await Promise.all([c.db.admin().ping(), Scenario.countDocuments(), Variant.countDocuments(), Run.countDocuments({ status: 'completed' })]);
       connected = true;
-      counts = {
-        scenarios: await Scenario.countDocuments(),
-        emails: await Variant.countDocuments(),
-        runs: await Run.countDocuments({ status: 'completed' }),
-      };
+      counts = { scenarios, emails, runs };
     }
   } catch (e) { connected = false; }
   res.json({

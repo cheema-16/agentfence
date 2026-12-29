@@ -44,7 +44,7 @@ async function ingest(account, ids) {
   const todo = ids.filter((id) => !have.has(id));
   const got = [];
   let failed = 0, i = 0, stop = null;
-  await Promise.all(Array.from({ length: Math.min(5, todo.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(10, todo.length) }, async () => {
     while (i < todo.length && !stop) {
       const pid = todo[i++];
       try {

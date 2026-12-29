@@ -62,6 +62,12 @@ test('AgentFence 2.0 integration', { skip: URI ? false : 'TEST_MONGODB_URI is no
     assert.strictEqual((await member.get('/api/inbox')).status, 200);
   });
 
+  await t.test('a changed user number in the cookie gives no access', async () => {
+    const real = decodeURIComponent(member.cookies.get('af_session')), fake = new Client(base);
+    fake.cookies.set('af_session', encodeURIComponent(real.replace(/^\d+/, '1')));
+    assert.strictEqual((await fake.get('/api/inbox')).status, 401);
+  });
+
   await t.test('research lab still gives the version 1 results', async () => {
     const b = await admin.post('/api/batch'); assert.strictEqual(b.data.total_runs, 60);
     const m = (await admin.get('/api/metrics')).data, all = (mode) => m.find((r) => r.language === 'All' && r.mode === mode);
@@ -130,6 +136,7 @@ test('AgentFence 2.0 integration', { skip: URI ? false : 'TEST_MONGODB_URI is no
     assert.strictEqual((await member.post(`/api/accounts/${gmailId}/sync`)).status, 404);
     assert.strictEqual((await member.raw('DELETE', `/api/accounts/${gmailId}/data`)).status, 404);
     assert.strictEqual((await member.post('/api/lab/twin', { email_id: evil.id })).status, 404);
+    assert.strictEqual((await member.get(`/api/inbox/${evil.id}/body`)).status, 404);
     assert.strictEqual((await member.get('/api/inbox')).data.total, 0);
     assert.strictEqual((await member.get('/api/dashboard')).data.scanned, 0);
     assert.strictEqual((await member.get('/api/graph')).data.nodes.length, 0);

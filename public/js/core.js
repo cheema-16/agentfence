@@ -16,13 +16,25 @@ export const on = (root, type, sel, fn) => root.addEventListener(type, (e) => { 
 export const store = { user: null, settings: null, csrf: '', status: null };
 
 export class ApiError extends Error { constructor(m, status, code) { super(m); this.status = status; this.code = code; } }
-export async function api(path, { method = 'GET', body } = {}) {
+// Pehle dekha hua page foran yaad se dikhate hain, phir server se taza maloomat lete hain (main.js: freshen).
+// Yaad sirf isi tab mein hai. Kuch bhi badalne ya sign out par sab mita dete hain.
+const memory = new Map();
+let used = null;
+export const forget = () => memory.clear();
+export const watchReads = () => { used = new Set(); return used; };
+const READ_ONLY_POSTS = ['/lab/twin', '/policies/simulate'];
+export async function api(path, { method = 'GET', body, fresh = false } = {}) {
+  const reads = method === 'GET';
+  if (!reads && !READ_ONLY_POSTS.includes(path)) memory.clear();
+  if (reads && !fresh && memory.has(path)) { if (used) used.add(path); return JSON.parse(memory.get(path)); }
   let res;
   try {
     res = await fetch('/api' + path, { method, credentials: 'same-origin', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(method !== 'GET' ? { 'X-CSRF-Token': store.csrf } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch (e) { throw new ApiError('Cannot reach the AgentFence server. Start it with "npm start", then try again.', 0, 'offline'); }
   const data = await res.json().catch(() => null);
-  if (res.ok && data) return data;
+  if (res.ok && data) { if (reads) { if (memory.size > 80) memory.clear(); memory.set(path, JSON.stringify(data)); } return data; }
+  if (!reads) memory.clear();
+  if (res.status === 401) memory.clear();
   if (res.status === 401 && store.user) { store.user = null; dispatchEvent(new Event('af-signed-out')); }
   throw new ApiError((data && data.error) || `The server answered with an error (${res.status}).`, res.status, data && data.code);
 }

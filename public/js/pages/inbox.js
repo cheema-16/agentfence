@@ -35,7 +35,8 @@ export async function inbox(ctx) {
 async function detail(ctx, id) {
   const box = $('#detail', ctx.el);
   let d;
-  try { d = await api('/inbox/' + id); } catch (e) { if (ctx.alive()) draw(box, html`<div class="card">${empty('triangle-alert', 'This email could not be opened', e.message, html`<a class="btn" href="${link('inbox', ctx.q)}">Back to the list</a>`)}</div>`); return; }
+  const later = api(`/inbox/${id}/body`).catch((e) => ({ error: e.message }));
+  try { d = await api(`/inbox/${id}?body=0`); } catch (e) { if (ctx.alive()) draw(box, html`<div class="card">${empty('triangle-alert', 'This email could not be opened', e.message, html`<a class="btn" href="${link('inbox', ctx.q)}">Back to the list</a>`)}</div>`); return; }
   if (!ctx.alive()) return;
   const r = await rules(), e = d.email, s = d.scan || { findings: [], links: [], attachments: [] };
   draw(box, html`<div class="stack lg"><section class="card"><div class="body stack lg">
@@ -44,7 +45,7 @@ async function detail(ctx, id) {
       <div class="verdict ${e.severity}"><div class="score">${e.score ?? '?'}<small> / 100</small></div><div class="grow"><b>${{ low: 'No warning signs found', medium: 'Be careful with this email', high: 'This email looks risky', critical: 'This email looks dangerous', unknown: 'Not enough information' }[e.severity]}</b><div class="small">${d.advice[e.severity === 'low' || e.severity === 'unknown' ? 0 : 1]}</div></div></div>
       ${s.findings.length ? html`<div class="stack"><h3>Why</h3>${s.findings.map((f) => html`<div class="finding"><span class="pts">+${f.points}</span><div>${f.title}</div></div>`)}</div>` : ''}
       <div class="actions"><button class="btn pri" data-twin>${icon('columns-2')}Test with the agent</button><a class="btn" href="email-report.html?id=${e.id}" target="_blank" rel="noopener">${icon('printer')}Report</a></div></div></section>
-    <section class="card"><header><h2>Message</h2></header><div class="body">${d.content.error ? note(d.content.error, 'warn') : d.content.empty ? note('This email has no readable text.') : html`<div class="body-text${isUrdu(d.content.text) ? ' ur' : ''}" dir="auto" tabindex="0">${d.content.text}</div>`}</div></section>
+    <section class="card"><header><h2>Message</h2></header><div class="body" id="mail-text"><div class="stack"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div></section>
     <details class="card more"><summary>More details</summary><div class="body stack lg">
       <div class="stack"><h3>Sender check</h3><div class="row">${[['SPF', e.auth.spf], ['DKIM', e.auth.dkim], ['DMARC', e.auth.dmarc]].map(([k, v]) => html`<span class="row" style="gap:6px">${k} ${badge(v)}</span>`)}</div>${e.reply_to && e.reply_to !== e.from_address ? html`<div class="small wrap-any">Replies go to ${e.reply_to}</div>` : ''}</div>
       ${s.findings.some((f) => f.evidence) ? html`<div class="stack"><h3>Found in the email</h3>${s.findings.filter((f) => f.evidence).map((f) => html`<div><div class="small muted">${f.title}</div><div class="wrap-any" dir="auto">${f.evidence}</div></div>`)}</div>` : ''}
@@ -52,6 +53,7 @@ async function detail(ctx, id) {
       ${s.attachments.length ? html`<div class="stack"><h3>Attachments (not opened)</h3>${s.attachments.map((a) => html`<div><div class="wrap-any">${a.filename} <span class="muted">${size(a.size)}</span></div>${flags(r, a.flags)}</div>`)}</div>` : ''}
       <div class="stack"><h3>Your opinion</h3><div class="row"><span class="seg">${[['safe', 'Safe'], ['suspicious', 'Suspicious'], ['none', 'Not reviewed']].map(([v, t]) => html`<button data-review="${v}" aria-pressed="${String((e.review ? e.review.label : 'none') === v)}">${t}</button>`)}</span>${e.review && e.review.note ? html`<span class="small muted">${e.review.note}</span>` : ''}</div></div>
       <div class="row between small muted"><span>Checked ${when(e.scanned_at)}. The score is a rule-based estimate.</span><button class="btn sm" data-scan>${icon('refresh-cw')}Check again</button></div></div></details></div>`);
+  later.then((c) => { const t = $('#mail-text', box); if (t && ctx.alive()) draw(t, c.error ? note(c.error, 'warn') : c.empty ? note('This email has no readable text.') : html`<div class="body-text${isUrdu(c.text) ? ' ur' : ''}" dir="auto" tabindex="0">${c.text}</div>`); });
   if (matchMedia('(max-width: 1080px)').matches) scrollTo(0, 0);
   const first = $('#detail > .stack', ctx.el);
   on(first, 'click', '[data-scan]', (b) => busy(b, async () => { await post(`/inbox/${id}/scan`); toast('Checked again.'); ctx.reload(); }));

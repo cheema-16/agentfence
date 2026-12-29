@@ -16,6 +16,8 @@ async function connectDB() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error('MONGODB_URI is missing. Add it to the .env file (see .env.example).');
   const options = { serverSelectionTimeoutMS: 15000 };
+  // Vercel par har naya server jaldi tayyar ho: indexes "npm run migrate" bana chuka hai, dobara check nahi karte
+  if (process.env.VERCEL) Object.assign(options, { autoIndex: false, autoCreate: false, maxPoolSize: 10, minPoolSize: 3 });
   try { await mongoose.connect(uri, options); } catch (e) {
     if (!/^mongodb\+srv:/.test(uri) || !isDnsError(e)) throw e;
     console.log('This internet cannot look up the Atlas address. Trying another way...');
