@@ -1,0 +1,5 @@
+tests
+docs
+backups
+.env
+.env.*

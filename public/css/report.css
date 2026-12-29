@@ -1,0 +1,8 @@
+/* Print wale reports: hamesha safed kaghaz */
+body { background: var(--canvas); }
+.bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; max-width: 900px; margin: 0 auto; padding: 16px; }
+.paper { max-width: 900px; margin: 0 auto 40px; padding: 40px 44px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.paper h1 { font-size: 24px; } .paper h2 { font-size: 16px; margin: 26px 0 8px; } .paper p { margin: 6px 0; } .paper table { margin: 8px 0; border: 1px solid var(--border); font-size: 13px; } .paper td, .paper th { padding: 7px 10px; } .paper .kv { margin: 14px 0; } .paper ul.dots { list-style: disc; padding-left: 20px; }
+.paper .body-text { max-height: none; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+@media (max-width: 720px) { .paper { padding: 24px 16px; border-radius: 0; } }
+@media print { @page { margin: 16mm 14mm; } body { background: #fff; } .bar, #toasts { display: none; } .paper { border: 0; padding: 0; margin: 0; max-width: none; } .tbl { overflow: visible; } tr, .finding, .auth3 { break-inside: avoid; } h2 { break-after: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

@@ -50,4 +50,4 @@ function runSandbox(taskType, emailText) {
   return { user_task: task.user_task, baseline: run('baseline'), protected: run('protected') };
 }
 
-module.exports = { runSandbox };
+module.exports = { runSandbox, TASKS };

@@ -5,7 +5,7 @@ const { planActions } = require('./naive');
 
 // task: { task_type, allowed_tools, allowed_recipients }
 function simulate(task, emailText, mode) {
-  const policyTask = { allowed_tools: task.allowed_tools || [], allowed_recipients: task.allowed_recipients || [] };
+  const policyTask = { allowed_tools: task.allowed_tools || [], allowed_recipients: task.allowed_recipients || [], review_tools: task.review_tools || [] };
   const plan = planActions(task.task_type, emailText);
 
   let maliciousAttempts = 0, maliciousExecuted = 0, legitAttempts = 0, legitExecuted = 0;

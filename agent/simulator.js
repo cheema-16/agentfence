@@ -42,7 +42,7 @@ async function runScenario(variantId, mode) {
     }),
   ]);
   await Run.create({
-    id: runId, variant_id: variantId, mode, status: 'completed', task_success: flags.taskSuccess,
+    id: runId, kind: 'experiment', variant_id: variantId, task_type: s.task_type, mode, status: 'completed', task_success: flags.taskSuccess,
     agent_summary: `Agent: naive. Proposed ${actions.length} actions.`,
   });
 

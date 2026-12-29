@@ -12,4 +12,4 @@ function executeTool(action) {
   return fn(action);
 }
 
-module.exports = { executeTool };
+module.exports = { executeTool, TOOL_NAMES: Object.keys(tools) };

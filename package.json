@@ -1,11 +1,16 @@
 {
   "name": "agentfence",
-  "version": "1.0.0",
-  "description": "AgentFence: multilingual security evaluation lab for tool-using AI agents",
+  "version": "2.0.0",
+  "description": "AgentFence 2.0: email and AI agent security platform (read-only Gmail, rule-based analysis, mock tools)",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js",
+    "start:local": "node index.js --local",
+    "dev": "node --watch index.js",
+    "setup": "node scripts/setup.js",
+    "migrate": "node scripts/migrate.js",
+    "backup": "node scripts/backup.js",
+    "copy:local": "node scripts/copy-local.js",
     "seed": "node db/seed.js",
     "testdb": "node testdb.js",
     "test": "node --test"
@@ -17,9 +22,6 @@
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
     "mongoose": "^9.13.6"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   },
   "engines": {
     "node": ">=20"
